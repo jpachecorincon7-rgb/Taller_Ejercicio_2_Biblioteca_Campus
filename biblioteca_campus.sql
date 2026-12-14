@@ -2,8 +2,6 @@
 
 
 -- 1.1 Crea la base de datos biblioteca_campus y selecciónala.
---     Se incluye DROP DATABASE IF EXISTS para permitir re-ejecutar el script
---     de principio a fin sin errores.
 DROP DATABASE IF EXISTS biblioteca_campus;
 CREATE DATABASE biblioteca_campus
     CHARACTER SET utf8mb4
@@ -77,8 +75,6 @@ DESCRIBE prestamo;
 
 
 -- 2.1 Inserta 5 autores, 9 libros, 6 socios y 12 préstamos.
---     Orden obligatorio por integridad referencial:
---     autor -> libro -> socio -> prestamo.
 
 -- 5 autores
 INSERT INTO autor (id, nombre, nacionalidad) VALUES
@@ -110,9 +106,7 @@ INSERT INTO socio (id, nombre, programa, telefono) VALUES
     (6, 'Andrés López', 'Economía', '3206667788');
 
 -- 12 préstamos (IDs autoincrementales 1 a 12)
--- Préstamo 5: Carlos (socio 1) con "Rayuela" (libro 102), pendiente antes del 2.2
--- Préstamos 3, 8, 9 y 11: pendientes (fecha_devolucion = NULL)
--- Préstamos 6 y 12: pertenecen a Andrés (socio 6), eliminados en 2.5
+
 INSERT INTO prestamo (id_libro, id_socio, fecha_prestamo, fecha_devolucion) VALUES
     (101, 1, '2026-10-01', '2026-10-10'),
     (103, 2, '2026-10-03', '2026-10-15'),
@@ -132,15 +126,13 @@ UPDATE prestamo
 SET fecha_devolucion = '2026-11-16'
 WHERE id = 5;
 
--- 2.3 Jorge registró su teléfono +573186665544: actualízalo.
+-- 2.3 Jorge registró su teléfono +573186665544
 UPDATE socio
 SET telefono = '+573186665544'
 WHERE id = 4;
 
 -- 2.4 Se compró un ejemplar más de cada libro de Tecnología: actualiza todos
---     con una sola sentencia. (Afecta 2 filas: 108 -> 5, 109 -> 3)
---     Se desactiva temporalmente SQL_SAFE_UPDATES para permitir el UPDATE por
---     una columna que no es llave (genero) en MySQL Workbench (evita error 1175).
+--     con una sola sentencia.
 SET SQL_SAFE_UPDATES = 0;
 UPDATE libro
 SET ejemplares = ejemplares + 1
@@ -148,13 +140,7 @@ WHERE genero = 'Tecnología';
 SET SQL_SAFE_UPDATES = 1;
 
 -- 2.5 Andrés (socio 6) se retira: elimina primero sus préstamos y luego el socio.
---     Explicación: El orden importa por la integridad referencial que impone la
---     llave foránea fk_prestamo_socio (prestamo.id_socio -> socio.id). Si se
---     intenta borrar primero al socio 6, MySQL rechaza la operación con el
---     error 1451 porque existen registros hijos en prestamo que lo referencian.
---     Al eliminar primero sus préstamos y luego el socio, se conserva la
---     consistencia referencial de la base de datos.
-DELETE FROM prestamo
+
 WHERE id_socio = 6;
 
 DELETE FROM socio
